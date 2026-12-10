@@ -19,22 +19,20 @@ fi
 
 [[ -n $domain && $#nserver -ne 0 ]] || die "no domain nor name server specified"
 
-if [[ -z $domain || -z $nserver ]]; then
-    die "no doman or nameserver"
-fi
+ns=${nserver[1]}
 
 dest="${ZONE_FILE:-/var/named/zones/$domain.sshfp}"
 
 temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
-dig ${nserver:+@$nserver} $domain. axfr | \
+dig $ns $domain axfr | \
     awk '$3=="IN"&&$4=="A"{print$1}' | \
     sort -u | \
     ssh-keyscan -q -D -4 -f - 2>/dev/null | \
     sed -e "s/\\.${domain//./\\.}\\.//" | \
     env COLUMNS=0 column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
-[[ $? == 0 && -s $temp ]] || die "failed to fetch $domain zone${nserver:+ from $nserver}"
+[[ $? == 0 && -s $temp ]] || die "failed to fetch $domain zone from $ns"
 
 sd-info "fetched $(wc -l < $temp) sshfp records for $domain"
 
