@@ -4,14 +4,13 @@
 NAME    = sshfp-update
 SPEC    = $(NAME).spec
 
-VERSION = $(shell rpmspec -q --qf "%{version}" $(SPEC))
+RPMBUILD  = rpmbuild --rmsource --clean --quiet
 
-RPMBUILD = rpmbuild --rmsource --clean --quiet
-
-BASE    = $(shell rpmspec -q --builtrpms $(SPEC))
-NAME.srpm = $(BASE:.noarch=.src.rpm)
-NAME.rpm = $(BASE:.noarch=.noarch.rpm)
-NAME.tar = $(shell rpmspec -q -P $(SPEC) | awk '/^Source0?:/{print$$2}')
+VERSION   = $(shell rpmspec -q --qf "%{version}" $(SPEC))
+BASE      = $(shell rpmspec -q --qf="%{NVR}" $(SPEC))
+NAME.srpm = $(BASE).src.rpm
+NAME.rpm  = $(BASE).noarch.rpm
+NAME.tar  = $(shell rpmspec -q -P $(SPEC) | awk '/^Source0?:/{print$$2}')
 
 RPMDIR.noarch = $(HOME)/rpmbuild/RPMS/noarch
 RPMDIR.src = $(HOME)/rpmbuild/SOURCES
@@ -28,7 +27,7 @@ sign: $(RPMDIR.noarch)/$(NAME.rpm)
 
 $(RPMDIR.noarch)/$(NAME.rpm): $(RPMDIR.srpms)/$(NAME.srpm)
 	$(RPMBUILD) --rebuild $<
-	@echo "RPM: $@"
+	@echo "RPM built: $@"
 
 $(RPMDIR.srpms)/$(NAME.srpm): $(SPEC) $(RPMDIR.src)/$(NAME.tar)
 	$(RPMBUILD) -bs $<
