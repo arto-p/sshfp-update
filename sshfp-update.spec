@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.4
+Version:        1.5
 Release:        1%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -34,6 +34,11 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.5-1
+- Fixed small typos in the script.
+- Determine all nameservers for domain and use the first one that responds to
+  AXFR query.
+
 * Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.4-1
 - Removed unnecessay check code.
 - Use only one ns from the list.

@@ -11,21 +11,26 @@ function zshexit () { local ret=$?; [[ -n $temp ]] && rm -f $temp; return $ret }
 function sha1 () { sha1sum $1 | cut -d" " -f1 }
 
 domain=${DOMAIN:-$(hostname -d)}
+[[ -n $domain ]] || die "no domain specified"
+
 typeset -a nserver=( ${(s. .)NS:-""} )
 if [[ $#nserver -eq 0 ]]; then
-    d=$(dig +short $domain ns | head -n1)
-    nserver=( ${(@f)$(dig +short $d a)} )
+    for ns in ${(@f)$(dig +short $domain ns)}; do
+        nserver+=( ${(@f)$(dig +short $ns a)} )
+    done
 fi
 
-[[ -n $domain && $#nserver -ne 0 ]] || die "no domain nor name server specified"
+[[ $#nserver -ne 0 ]] || die "no name server specified"
 
 ns=${nserver[1]}
 
-dest="${ZONE_FILE:-/var/named/zones/$domain.sshfp}"
+dest="${ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
+
+sd-info "domain $domain nameserver $ns dest $dest"
 
 temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
-dig $ns $domain axfr | \
+dig @$ns $domain axfr | \
     awk '$3=="IN"&&$4=="A"{print$1}' | \
     sort -u | \
     ssh-keyscan -q -D -4 -f - 2>/dev/null | \
