@@ -20,8 +20,8 @@ automatically restarting the device upon detection of an issue.
 %setup -q
 %build
 %install
-%{__install} -D -Z -m644 %{name}@.service $RPM_BUILD_ROOT%{_unitdir}/%{name}@.service
-%{__install} -D -Z -m644 %{name}@.timer   $RPM_BUILD_ROOT%{_unitdir}/%{name}@.timer
+%{__install} -D -Z -m644 %{name}.service $RPM_BUILD_ROOT%{_unitdir}/%{name}.service
+%{__install} -D -Z -m644 %{name}.timer   $RPM_BUILD_ROOT%{_unitdir}/%{name}.timer
 %{__install} -D -Z -m755 %{name}.zsh      $RPM_BUILD_ROOT%{_systemd_util_dir}/systemd-%{name}
 
 %files
