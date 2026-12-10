@@ -10,13 +10,20 @@ readonly prg=${0:t}
 function zshexit () { local ret=$?; [[ -n $temp ]] && rm -f $temp; return $ret }
 function sha1 () { sha1sum $1 | cut -d" " -f1 }
 
-domain=${${1:-$DOMAIN}%%.}
-nserver=${2:-$NS}
-dest="/var/named/zones/$domain.sshfp"
+domain=${DOMAIN:-$(hostname -d)}
+typeset -a nserver=( ${(s. .)NS:-""} )
+if [[ $#nserver -eq 0 ]]; then
+    d=$(dig +short $domain ns | head -n1)
+    nserver=( ${(@f)$(dig +short $d a)} )
+fi
+
+[[ -n $domain && $#nserver -ne 0 ]] || die "no domain nor name server specified"
 
 if [[ -z $domain || -z $nserver ]]; then
     die "no doman or nameserver"
 fi
+
+dest="${ZONE_FILE:-/var/named/zones/$domain.sshfp}"
 
 temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
@@ -28,6 +35,8 @@ dig ${nserver:+@$nserver} $domain. axfr | \
     env COLUMNS=0 column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
 [[ $? == 0 && -s $temp ]] || die "failed to fetch $domain zone${nserver:+ from $nserver}"
+
+sd-info "fetched $(wc -l < $temp) sshfp records for $domain"
 
 if [[ $(sha1 $temp) == $(sha1 $dest) ]]; then
     sd-info "no changes"
