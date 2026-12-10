@@ -1,0 +1,11 @@
+[Unit]
+Description=Fetch SSHFP records
+Documentation=man:ssh-keyscan(1)
+
+[Service]
+Type=simple
+ExecStart=/lib/systemd/systemd-sshfp-update
+RemainAfterExit=off
+
+[Install]
+WantedBy=multi-user.target
