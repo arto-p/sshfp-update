@@ -7,14 +7,16 @@ License:        MIT
 Url:            https://arto.homeunix.org/%{name}
 Source:         %{name}-%{version}.tar.gz
 Requires:       zsh, systemd >= 256, zsh-completions >= 0.36.1
-Requires:       gawk, coreutils
+Requires:       bind9-next-utils, coreutils, openssh-clients,
+Requires:       util-linux, sed, bind9-next
 BuildArch:      noarch
 
 %global debug_package %{nil}
 
 %description
-Systemd unit that monitors network device and connectivity status,
-automatically restarting the device upon detection of an issue.
+Systemd services and timers for periodically updating DNS SSHFP records. The
+host list is discovered through DNS AXFR zone transfers, and SSHFP records are
+generated and published using the ssh-keyscan command.
 
 %prep
 %setup -q
@@ -22,7 +24,7 @@ automatically restarting the device upon detection of an issue.
 %install
 %{__install} -D -Z -m644 %{name}.service $RPM_BUILD_ROOT%{_unitdir}/%{name}.service
 %{__install} -D -Z -m644 %{name}.timer   $RPM_BUILD_ROOT%{_unitdir}/%{name}.timer
-%{__install} -D -Z -m755 %{name}.zsh      $RPM_BUILD_ROOT%{_systemd_util_dir}/systemd-%{name}
+%{__install} -D -Z -m755 %{name}.zsh     $RPM_BUILD_ROOT%{_systemd_util_dir}/systemd-%{name}
 
 %files
 %doc README.md

@@ -22,12 +22,13 @@ all:
 
 rpm: $(RPMDIR.noarch)/$(NAME.rpm)
 
-sign: $(RPMDIR.noarch)/$(NAME.rpm) $(RPMDIR.srpms)/$(NAME.srpm)
+sign: $(RPMDIR.noarch)/$(NAME.rpm)
 	rpmsign --addsign $^
-	@echo -e "RPMs signed:\\n\\t$(RPMDIR.noarch)/$(NAME.rpm)\\n\\t$(RPMDIR.srpms)/$(NAME.srpm)"
+	@echo "RPMs signed: $(RPMDIR.noarch)/$(NAME.rpm)"
 
 $(RPMDIR.noarch)/$(NAME.rpm): $(RPMDIR.srpms)/$(NAME.srpm)
 	$(RPMBUILD) --rebuild $<
+	@echo "RPM: $@"
 
 $(RPMDIR.srpms)/$(NAME.srpm): $(SPEC) $(RPMDIR.src)/$(NAME.tar)
 	$(RPMBUILD) -bs $<
@@ -36,6 +37,7 @@ $(RPMDIR.srpms)/$(NAME.srpm): $(SPEC) $(RPMDIR.src)/$(NAME.tar)
 $(RPMDIR.src)/$(NAME.tar): .git
 	git archive --format=tar.gz --prefix=$(NAME.tar:.tar.gz=)/ \
 		-o $@ master
+	@echo "Source tarball built: $@"
 
 # vim: syn=make ts=8 sw=8 smarttab noexpandtab
 ### That's all, folks!
