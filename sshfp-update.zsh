@@ -35,15 +35,18 @@ if [[ $(sha1 $temp) == $(sha1 $dest) ]]; then
 fi
 
 install -D -Z -m640 -onamed -gnamed --backup=simple $temp $dest
+
 if rndc -q reload && systemctl -q is-active named.service; then
-    info "done"
+    sd-info "done"
     exit 0
 fi
+
+sd-err "failed to reload named.service, restoring previous zone file"
 
 if [[ -f $dest\~ ]]; then
     mv -f $dest\~ $dest
 else
-    cp /dev/null $dest
+    cat /dev/null >| $dest
 fi
 
 systemctl restart named.service

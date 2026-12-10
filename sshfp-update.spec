@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.0
+Version:        1.2
 Release:        1%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -34,5 +34,11 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.2-1
+- Fix errors with systemd zsh log functions.
+
+* Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.1-1
+- The first rpm build.
+
 * Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.0-1
 - Initial release RPM
