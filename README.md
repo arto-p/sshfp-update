@@ -34,7 +34,7 @@ The variables:
 
 - `DOMAIN`: The domain to query for AXFR zone transfers. (default: `hostname
   -d`).
-- `NAMESERVER`: The nameserver to query for AXFR zone transfers. (default: `dig domain ns`).
+- `NAMESERVER`: The nameserver to query for AXFR zone transfers. (default: `dig <domain> ns`).
 - `ZONE_FILE`: The path to the zone file to write the SSHFP records to.
-  (default: `/var/named/<domain>.sshfp`).
+  (default: `/var/named/zones/<domain>.sshfp`).
 - `TRACE`: Enable debug output. (default: `noxtrace`).
