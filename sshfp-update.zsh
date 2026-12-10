@@ -13,7 +13,7 @@ function sha1 () { sha1sum $1 | cut -d" " -f1 }
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
 
-typeset -a nserver=( ${(s. .)NS:-""} )
+typeset -a nserver=( ${(s. .)NAMESERVER:-""} )
 if [[ $#nserver -eq 0 ]]; then
     for ns in ${(@f)$(dig +short $domain ns)}; do
         nserver+=( ${(@f)$(dig +short $ns a)} )
