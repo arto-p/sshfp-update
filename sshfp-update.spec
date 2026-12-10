@@ -27,7 +27,8 @@ automatically restarting the device upon detection of an issue.
 %files
 %doc README.md
 %license LICENSE
-%{_unitdir}/%{name}@.service
+%{_unitdir}/%{name}.service
+%{_unitdir}/%{name}.timer
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog

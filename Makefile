@@ -29,7 +29,7 @@ sign: $(RPMDIR.noarch)/$(NAME.rpm) $(RPMDIR.srpms)/$(NAME.srpm)
 $(RPMDIR.noarch)/$(NAME.rpm): $(RPMDIR.srpms)/$(NAME.srpm)
 	$(RPMBUILD) --rebuild $<
 
-$(RPMDIR.noarch)/$(NAME.srpm): $(SPEC) $(RPMDIR.src)/$(NAME.tar)
+$(RPMDIR.srpms)/$(NAME.srpm): $(SPEC) $(RPMDIR.src)/$(NAME.tar)
 	$(RPMBUILD) -bs $<
 	@echo "SRPM built: $@"
 
