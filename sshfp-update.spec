@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.7
+Version:        1.8
 Release:        1%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -34,6 +34,13 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Fri Dec 11 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.8-1
+- Added timeout value for ssh-keyscan.
+- Use cmd command instead of sha1sum.
+- Bum zone serial number after modify it.
+- Validate the zone syntax with named-checkzone.
+- Hardened service.
+
 * Thu Dec 10 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.7-1
 - Sort result of AXFR query to ensure that the order of the hosts is always the
   same.
