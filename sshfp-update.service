@@ -1,11 +1,15 @@
 [Unit]
 Description=Fetch SSHFP records
-Documentation=man:ssh-keyscan(1)
+Documentation=man:ssh-keyscan(1) man:dig(1)
 
 [Service]
 Type=simple
 ExecStart=/lib/systemd/systemd-sshfp-update
 RemainAfterExit=off
+ProtectSystem=full
+PrivateTmp=true
+ProtectHome=true
+ReadWritePaths=/var/named/zones
 
 [Install]
 WantedBy=multi-user.target
