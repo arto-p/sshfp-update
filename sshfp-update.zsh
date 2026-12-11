@@ -32,7 +32,7 @@ temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
 dig @$ns $domain axfr | \
     awk '$3=="IN"&&$4=="A"{print$1}' | sort -u | \
-    ssh-keyscan -q -D -4 -f - 2>/dev/null | \
+    ssh-keyscan -T10 -q -D -4 -f - 2>/dev/null | \
     sed -e "s/\\.${domain//./\\.}\\.//" | sort | \
     env COLUMNS=0 column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
