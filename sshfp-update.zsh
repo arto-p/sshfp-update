@@ -13,11 +13,14 @@ function zshexit () {
     return $ret
 }
 function restore-backup () {
-    if [[ -f $1.$2 ]]; then
-        mv -f $1.$2 $1
-    else
-        touch $1 && chown named:named $1
-    fi
+    local bck=$1 file; shift
+    for file in $@; do
+        if [[ -f $file.$bck ]]; then
+            mv -f $file.$bck $file
+        else
+            touch $file && chown named:named $file
+        fi
+    done
 }
 
 ## Set parameters
@@ -68,25 +71,45 @@ diff -u $dest $temp | systemd-cat -t $prg -p info
 install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $dest
 
 if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile; then
-    restore-backup $dest backup
-    die "the sshfp zone is broken, restored previous zone file"
+    restore-backup backup $dest
+    die "the sshfp zone is broken, restored previous sshfp zone file"
+fi
+
+## Bump zone serial number
+# The zerial nomber in format: YYYYMMDDSS
+# YYYY - Year
+# MM - Month
+# DD - Day
+# SS - serial
+serial=$(awk '$3=="SOA"{getline;print$1}' $zonefile)
+curr=$(date +"%Y%m%d")
+if [[ $serial == ${curr}?? ]]; then
+    print -v curr -f "%s%02d" $curr $[${serial:8:2}+1]
+else
+    curr+="01"
+fi
+sed -i.backup -e "s/$serial/$curr/" $zonefile
+
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile; then
+    restore-backup backup $dest $zonefile
+    die "the zone is broken, restored previous file"
 fi
 
 if ! rndc -q reload; then
-    restore-backup $dest backup
+    restore-backup backup $dest $zonefile
     rndc -q reload
     die "failed to reload named, restored previous zone file"
 fi
 
 if ! systemctl -q is-active named.service; then
-    restore-backup $dest backup
+    restore-backup backup $dest $zonefile
     systemctl restart named.service
     die "named is not running, restored previous zone file"
 fi
 
 [[ $(systemctl show -P ActiveState named.service) == "active" ]] || die "the sshfp zone is broken"
 
-rm -f $dest.backup
+rm -f $dest.backup $zonefile.backup
 
 sd-info "all done"
 
