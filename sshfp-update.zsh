@@ -7,8 +7,11 @@ source /usr/share/zsh/site-functions/systemd-common-zsh
 
 readonly prg=${0:t}
 
-function zshexit () { local ret=$?; [[ -n $temp ]] && rm -f $temp; return $ret }
-function sha1 () { sha1sum $1 | cut -d" " -f1 }
+function zshexit () {
+    local ret=$?
+    [[ -n $temp && -f $temp ]] && rm -f $temp
+    return $ret
+}
 
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
