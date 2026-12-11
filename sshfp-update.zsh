@@ -12,7 +12,15 @@ function zshexit () {
     [[ -n $temp && -f $temp ]] && rm -f $temp
     return $ret
 }
+function restore-backup () {
+    if [[ -f $1.$2 ]]; then
+        mv -f $1.$2 $1
+    else
+        touch $1 && chown named:named $1
+    fi
+}
 
+## Set parameters
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
 
@@ -24,10 +32,14 @@ if [[ $#nserver -eq 0 ]]; then
 fi
 
 [[ $#nserver -ne 0 ]] || die "no name server specified"
-
 ns=${nserver[1]}
 
 dest="${ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
+
+basedir=${ZONES_BASEDIR:-${dest:h:h}}
+[[ -d $basedir ]] || die "zones base directory $basedir does not exist"
+zonefile=${ZONE_FILE:-${dest:r}.zone}
+[[ -f $zonefile ]] || die "zone file $zonefile does not exist"
 
 sd-info "domain $domain nameserver $ns dest $dest"
 
@@ -46,29 +58,37 @@ hosts=$(cut -d" " -f1 $temp | sort -u | wc -l)
 
 sd-info "fetched $records sshfp records for $hosts in ${domain%%.}"
 
-if cmp -s $zonesshfp $dest; then
+if cmp -s $temp $dest; then
     sd-info "no changes"
     exit 0
 fi
 
-install -D -Z -m640 -onamed -gnamed --backup=simple $temp $dest
+diff -u $dest $temp | systemd-cat -t $prg -p info
 
-if rndc -q reload && systemctl -q is-active named.service; then
-    sd-info "done"
-    exit 0
+install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $dest
+
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile; then
+    restore-backup $dest backup
+    die "the sshfp zone is broken, restored previous zone file"
 fi
 
-sd-err "failed to reload named.service, restoring previous zone file"
-
-if [[ -f $dest\~ ]]; then
-    mv -f $dest\~ $dest
-else
-    cat /dev/null >| $dest
+if ! rndc -q reload; then
+    restore-backup $dest backup
+    rndc -q reload
+    die "failed to reload named, restored previous zone file"
 fi
 
-systemctl restart named.service
+if ! systemctl -q is-active named.service; then
+    restore-backup $dest backup
+    systemctl restart named.service
+    die "named is not running, restored previous zone file"
+fi
 
 [[ $(systemctl show -P ActiveState named.service) == "active" ]] || die "the sshfp zone is broken"
+
+rm -f $dest.backup
+
+sd-info "all done"
 
 exit
 
