@@ -43,7 +43,7 @@ hosts=$(cut -d" " -f1 $temp | sort -u | wc -l)
 
 sd-info "fetched $records sshfp records for $hosts in ${domain%%.}"
 
-if [[ $(sha1 $temp) == $(sha1 $dest) ]]; then
+if cmp -s $zonesshfp $dest; then
     sd-info "no changes"
     exit 0
 fi
