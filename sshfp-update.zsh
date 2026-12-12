@@ -7,22 +7,28 @@ source /usr/share/zsh/site-functions/systemd-common-zsh
 
 readonly prg=${0:t}
 
+function install mv sed () {
+    flock --exclusive --timeout 10 $@[$#] $0 $@
+}
+function diff awk system-cat () {
+    flock --shared --timeout 10 $@[$#] $0 $@
+}
 function zshexit () {
     local ret=$?
     [[ -n $temp && -f $temp ]] && rm -f $temp
+    [[ $ret -eq 0 ]] && rm -f $dest.backup $zonefile.backup
     return $ret
 }
 function restore-backup () {
     local bck=$1 file; shift
     for file in $@; do
         if [[ -f $file.$bck ]]; then
-            flock --exclusive --timeout 10 $file mv -f $file.$bck $file
+            mv -f $file.$bck $file
         else
             touch $file && chown named:named $file
         fi
     done
 }
-
 ## Set parameters
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
@@ -66,15 +72,14 @@ if cmp -s $temp $dest; then
     exit 0
 fi
 
-flock --shared --timeout 10 $dest diff -u $dest $temp | systemd-cat -t $prg -p info
+systemd-cat -t $prg -p info diff -u $dest $temp
 
-flock --exclusive --timeout 10 install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $dest
+install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $dest
 
-flock --shared --timeout 10 $zonefile \
-    systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile || {
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile; then
     restore-backup backup $dest
     die "the sshfp zone is broken, restored previous sshfp zone file"
-}
+fi
 
 ## Bump zone serial number
 # The zerial nomber in format: YYYYMMDDSS
@@ -82,20 +87,19 @@ flock --shared --timeout 10 $zonefile \
 # MM - Month
 # DD - Day
 # SS - serial
-serial=$(flock --shared --timeout 10 $zonefile awk '$3=="SOA"{getline;print$1}' $zonefile)
+serial=$(awk '$3=="SOA"{getline;print$1}' $zonefile)
 curr=$(date +"%Y%m%d")
 if [[ ${serial:0:8} == $curr ]]; then
     print -v curr -f "%s%02d" $curr $[${serial:8:2}+1]
 else
     curr+="01"
 fi
-flock --exclusive --timeout 10 $zonefile sed -i.backup -e "s/$serial/$curr/" $zonefile
+sed -i.backup -e "s/$serial/$curr/" $zonefile
 
-flock --shared --timeout 10 $zonefile \
-    systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile || {
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $zonefile; then
     restore-backup backup $dest $zonefile
     die "the zone is broken, restored previous file"
-}
+fi
 
 if ! rndc -q reload; then
     restore-backup backup $dest $zonefile
@@ -110,8 +114,6 @@ if ! systemctl -q is-active named.service; then
 fi
 
 [[ $(systemctl show -P ActiveState named.service) == "active" ]] || die "the sshfp zone is broken"
-
-rm -f $dest.backup $zonefile.backup
 
 sd-info "all done"
 
