@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.8
+Version:        1.9
 Release:        1%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -7,8 +7,8 @@ License:        MIT
 Url:            https://arto.homeunix.org/%{name}
 Source:         %{name}-%{version}.tar.gz
 Requires:       zsh, systemd >= 256, zsh-completions >= 0.36.1
-Requires:       bind9-next-utils, coreutils, openssh-clients,
-Requires:       util-linux, sed, bind9-next
+Requires:       bind9-next-utils, coreutils, openssh-clients
+Requires:       util-linux, sed, bind9-next, util-linux-core
 BuildArch:      noarch
 
 %global debug_package %{nil}
@@ -34,6 +34,9 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Sat Dec 12 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.9-1
+- Use flock for file operations.
+
 * Fri Dec 11 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.8-1
 - Added timeout value for ssh-keyscan.
 - Use cmd command instead of sha1sum.
