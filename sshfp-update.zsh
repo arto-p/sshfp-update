@@ -107,14 +107,6 @@ if ! rndc -q reload; then
     die "failed to reload named, restored previous zone file"
 fi
 
-if ! systemctl -q is-active named.service; then
-    restore-backup backup $dest $zonefile
-    systemctl restart named.service
-    die "named is not running, restored previous zone file"
-fi
-
-[[ $(systemctl show -P ActiveState named.service) == "active" ]] || die "the sshfp zone is broken"
-
 sd-info "all done"
 
 exit
