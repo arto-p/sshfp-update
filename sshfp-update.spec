@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.9
+Version:        1.10
 Release:        2%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -44,6 +44,9 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Sun Dec 13 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.10-2
+- Remove the named.service operations.
+
 * Sun Dec 13 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.9-2
 - Added systemd macroses for post-operations.
 
