@@ -1,6 +1,6 @@
 Name:           sshfp-update
 Version:        1.9
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
 License:        MIT
@@ -9,6 +9,7 @@ Source:         %{name}-%{version}.tar.gz
 Requires:       zsh, systemd >= 256, zsh-completions >= 0.36.1
 Requires:       bind9-next-utils, coreutils, openssh-clients
 Requires:       util-linux, sed, bind9-next, util-linux-core
+BuildRequires:  systemd-rpm-macros
 BuildArch:      noarch
 
 %global debug_package %{nil}
@@ -26,6 +27,15 @@ generated and published using the ssh-keyscan command.
 %{__install} -D -Z -m644 %{name}.timer   $RPM_BUILD_ROOT%{_unitdir}/%{name}.timer
 %{__install} -D -Z -m755 %{name}.zsh     $RPM_BUILD_ROOT%{_systemd_util_dir}/systemd-%{name}
 
+%post
+%systemd_post %{name}.timer
+
+%preun
+%systemd_preun %{name}.timer
+
+%postun
+%systemd_postun %{name}.timer
+
 %files
 %doc README.md
 %license LICENSE
@@ -34,6 +44,9 @@ generated and published using the ssh-keyscan command.
 %{_systemd_util_dir}/systemd-%{name}
 
 %changelog
+* Sun Dec 13 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.9-2
+- Added systemd macroses for post-operations.
+
 * Sat Dec 12 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.9-1
 - Use flock for file operations.
 
