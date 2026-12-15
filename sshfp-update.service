@@ -13,7 +13,7 @@ RemainAfterExit=off
 ProtectSystem=full
 PrivateTmp=true
 ProtectHome=true
-ReadWritePaths=/var/named/zones /run/sshfp-update
+ReadWritePaths=/var/named/zones /run/systemd-sshfp-update
 
 [Install]
 WantedBy=multi-user.target
