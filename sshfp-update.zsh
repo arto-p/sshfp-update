@@ -7,12 +7,6 @@ source /usr/share/zsh/site-functions/systemd-common-zsh
 
 readonly prg=${0:t}
 
-function install mv sed () {
-    flock --exclusive --timeout 10 $@[$#] $0 $@
-}
-function diff awk system-cat () {
-    flock --shared --timeout 10 $@[$#] $0 $@
-}
 function zshexit () {
     local ret=$?
     [[ -n $temp && -f $temp ]] && rm -f $temp
@@ -32,6 +26,12 @@ function restore-backup () {
 ## Set parameters
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
+
+lockdir="$XDG_RUNTIME_DIR/${(L)prg}"
+[[ -d $lockdir ]] || mkdir -p $lockdir
+lockfile="$lockdir/${(L)domai}.lock"
+exec 200>$lockfile
+flock --exclusive --timeout 10 200 || die "anothe service is runnig"
 
 typeset -a nserver=( ${(s. .)NAMESERVER:-""} )
 if [[ $#nserver -eq 0 ]]; then
