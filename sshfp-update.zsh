@@ -10,7 +10,7 @@ readonly prg=${0:t}
 function zshexit () {
     local ret=$?
     [[ -n $temp && -f $temp ]] && rm -f $temp
-    [[ $ret -eq 0 ]] && rm -f $dest.backup $zonefile.backup
+    [[ $ret -eq 0 ]] && rm -f $sshfp_zone.backup $master_zone.backup
     return $ret
 }
 function restore-backup () {
@@ -43,15 +43,15 @@ fi
 [[ $#nserver -ne 0 ]] || die "no name server specified"
 ns=${nserver[1]}
 
-dest="${ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
-[[ -f $dest ]] || die "sshfp file $dest does not exist"
+sshfp_zone="${SSHFP_ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
+[[ -f $sshfp_zone ]] || die "sshfp file $sshfp_zone does not exist"
+master_zone=${MASTER_ZONE_FILE:-${ZONE_FILE:-${sshfp_zone:r}.zone}}
+[[ -f $master_zone ]] || die "zone file $master_zone does not exist"
 
-basedir=${ZONES_BASEDIR:-${dest:h:h}}
+basedir=${ZONES_BASEDIR:-${sshfp_zone:h:h}}
 [[ -d $basedir ]] || die "zones base directory $basedir does not exist"
-zonefile=${ZONE_FILE:-${dest:r}.zone}
-[[ -f $zonefile ]] || die "zone file $zonefile does not exist"
 
-sd-info "domain $domain nameserver $ns dest $dest"
+sd-info "domain $domain nameserver $ns sshfp_zone $sshfp_zone"
 
 temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
@@ -69,17 +69,17 @@ hosts=$(cut -d" " -f1 $temp | sort -u | wc -l)
 
 sd-info "fetched $records sshfp records for $hosts in ${domain%%.}"
 
-if cmp -s $temp $dest; then
+if cmp -s $temp $sshfp_zone; then
     sd-info "no changes"
     exit 0
 fi
 
-systemd-cat -t $prg -p info diff -u $dest $temp
+systemd-cat -t $prg -p info diff -u $sshfp_zone $temp
 
-install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $dest
+install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $sshfp_zone
 
-if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $zonefile; then
-    restore-backup backup $dest
+if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $master_zone; then
+    restore-backup backup $sshfp_zone
     die "the sshfp zone is broken, restored previous sshfp zone file"
 fi
 
@@ -89,22 +89,22 @@ fi
 # MM - Month
 # DD - Day
 # SS - serial
-serial=$(awk '$3=="SOA"{getline;print$1}' $zonefile)
+serial=$(awk '$3=="SOA"{getline;print$1}' $master_zone)
 curr=$(date +"%Y%m%d")
 if [[ ${serial:0:8} == $curr ]]; then
     print -v curr -f "%s%02d" $curr $[${serial:8:2}+1]
 else
     curr+="01"
 fi
-sed -i.backup -e "s/$serial/$curr/" $zonefile
+sed -i.backup -e "s/$serial/$curr/" $master_zone
 
-if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $zonefile; then
-    restore-backup backup $dest $zonefile
+if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $master_zone; then
+    restore-backup backup $sshfp_zone $master_zone
     die "the zone is broken, restored previous file"
 fi
 
 if ! rndc -q reload; then
-    restore-backup backup $dest $zonefile
+    restore-backup backup $sshfp_zone $master_zone
     rndc -q reload
     die "failed to reload named, restored previous zone file"
 fi
