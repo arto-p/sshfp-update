@@ -1,4 +1,4 @@
-#! /bin/zsh -f
+#!/usr/bin/zsh -f
 #
 
 emulate -L zsh -o extendedglob -o ${TRACE:-noxtrace}
@@ -65,7 +65,8 @@ dig @$ns $domain axfr | \
     sed -e "s/\\.${domain//./\\.}\\.//" | sort | \
     column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
-[[ $? -eq 0 && ${pipestatus[1]} -eq 0 && ${pipestatus[4]} -eq 0 && -s $temp]] || \
+
+[[ $? -eq 0 && ${pipestatus[1]} -eq 0 && ${pipestatus[4]} -eq 0 && -s $temp ]] || \
     die "failed to fetch $domain zone from $ns"
 
 records=$(wc -l < $temp)
@@ -94,7 +95,7 @@ fi
 # DD - Day
 # SS - serial
 serial=$(awk '$3=="SOA"{getline;print$1}' $master_zone)
-[[ -n $seriel && $serial == [[:digit:]]{10} ]] || die "unparsable serial: ${serial:-none}"
+[[ -n $serial && $#serial == 10 ]] || die "unparsable serial: ${serial:-none}"
 
 curr=$(date +"%Y%m%d")
 if [[ ${serial:0:8} == $curr ]]; then
