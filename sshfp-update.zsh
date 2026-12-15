@@ -30,8 +30,10 @@ domain=${DOMAIN:-$(hostname -d)}
 lockdir="${XDG_RUNTIME_DIR:-/run}/${(L)prg}"
 [[ -d $lockdir ]] || mkdir -p $lockdir
 lockfile="$lockdir/${(L)domai}.lock"
-exec 200>$lockfile
-flock --exclusive --timeout 10 200 || die "anothe service is runnig"
+
+integer lockfd
+exec {lockfd}>>$lockfile
+flock --exclusive --timeout 10 $lockfd || die "another service is runnig"
 
 typeset -a nserver=( ${(s. .)NAMESERVER:-""} )
 if [[ $#nserver -eq 0 ]]; then
