@@ -29,7 +29,7 @@ domain=${${DOMAIN:-$(hostname -d)}%%.}
 
 lockdir="${XDG_RUNTIME_DIR:-/run}/${(L)prg}"
 [[ -d $lockdir ]] || mkdir -p $lockdir
-lockfile="$lockdir/${(L)domai}.lock"
+lockfile="$lockdir/${(L)domain}.lock"
 
 integer lockfd
 exec {lockfd}>>$lockfile
@@ -81,7 +81,7 @@ fi
 
 systemd-cat -t $prg -p info diff -u $sshfp_zone $temp
 
-install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $sshfp_zone
+install -D -Z -m640 -onamed -gnamed --backup --suffix=backup $temp $sshfp_zone
 
 if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $master_zone; then
     restore-backup backup $sshfp_zone
@@ -94,8 +94,9 @@ fi
 # MM - Month
 # DD - Day
 # SS - serial
-serial=$(awk '$3=="SOA"{getline;print$1}' $master_zone)
-[[ -n $serial && $#serial == 10 ]] || die "unparsable serial: ${serial:-none}"
+serial=$(awk '$3=="SOA"{getline;print$1;last}' $master_zone)
+[[ -n $serial && $serial == [[:digit:]]## && $#serial == 10 ]] || \
+    die "unparsable serial: ${serial:-none}"
 
 curr=$(date +"%Y%m%d")
 if [[ ${serial:0:8} == $curr ]]; then
