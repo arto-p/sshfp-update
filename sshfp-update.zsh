@@ -83,7 +83,7 @@ systemd-cat -t $prg -p info diff -u $sshfp_zone $temp
 
 install -D -Z -m640 -onamed -gnamed --suffix=backup $temp $sshfp_zone
 
-if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $master_zone; then
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $master_zone; then
     restore-backup backup $sshfp_zone
     die "the sshfp zone is broken, restored previous sshfp zone file"
 fi
@@ -107,7 +107,7 @@ else
 fi
 sed -i.backup -e "s/$serial/$curr/" $master_zone
 
-if ! systemd-cat -t $prg -p info named-checkzone -q -w $basedir $domain $master_zone; then
+if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $master_zone; then
     restore-backup backup $sshfp_zone $master_zone
     die "the zone is broken, restored previous file"
 fi
