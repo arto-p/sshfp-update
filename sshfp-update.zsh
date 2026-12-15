@@ -90,9 +90,13 @@ fi
 # DD - Day
 # SS - serial
 serial=$(awk '$3=="SOA"{getline;print$1}' $master_zone)
+[[ -n $seriel && $serial == [[:digit:]]{10} ]] || die "unparsable serial: ${serial:-none}"
+
 curr=$(date +"%Y%m%d")
 if [[ ${serial:0:8} == $curr ]]; then
-    print -v curr -f "%s%02d" $curr $[${serial:8:2}+1]
+    ss=$[${serial:8:2}+1]
+    [[ $ss -ge 100 ]] && sd-warn "too big serial suffix: $ss"
+    print -v curr -f "%s%02d" $curr $[ss%100]
 else
     curr+="01"
 fi
