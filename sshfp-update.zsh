@@ -27,7 +27,7 @@ function restore-backup () {
 domain=${DOMAIN:-$(hostname -d)}
 [[ -n $domain ]] || die "no domain specified"
 
-lockdir="$XDG_RUNTIME_DIR/${(L)prg}"
+lockdir="${XDG_RUNTIME_DIR:-/run}/${(L)prg}"
 [[ -d $lockdir ]] || mkdir -p $lockdir
 lockfile="$lockdir/${(L)domai}.lock"
 exec 200>$lockfile
