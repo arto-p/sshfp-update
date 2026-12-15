@@ -6,12 +6,14 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+User=named
+Group=named
 ExecStart=/lib/systemd/systemd-sshfp-update
 RemainAfterExit=off
 ProtectSystem=full
 PrivateTmp=true
 ProtectHome=true
-ReadWritePaths=/var/named/zones
+ReadWritePaths=/var/named/zones /run/sshfp-update
 
 [Install]
 WantedBy=multi-user.target

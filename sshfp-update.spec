@@ -26,9 +26,11 @@ generated and published using the ssh-keyscan command.
 %{__install} -D -Z -m644 %{name}.service $RPM_BUILD_ROOT%{_unitdir}/%{name}.service
 %{__install} -D -Z -m644 %{name}.timer   $RPM_BUILD_ROOT%{_unitdir}/%{name}.timer
 %{__install} -D -Z -m755 %{name}.zsh     $RPM_BUILD_ROOT%{_systemd_util_dir}/systemd-%{name}
+%{__install} -D -Z -m644 %{name}.tmpfiles $RPM_BUILD_ROOT%{_tmpfilesdir}/%{name}.conf
 
 %post
 %systemd_post %{name}.timer
+systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf
 
 %preun
 %systemd_preun %{name}.timer
@@ -42,6 +44,7 @@ generated and published using the ssh-keyscan command.
 %{_unitdir}/%{name}.service
 %{_unitdir}/%{name}.timer
 %{_systemd_util_dir}/systemd-%{name}
+%{_tmpfilesdir}/%{name}.conf
 
 %changelog
 * Sun Dec 13 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.10-2
