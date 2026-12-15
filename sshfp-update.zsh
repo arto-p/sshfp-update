@@ -47,7 +47,7 @@ ns=${nserver[1]}
 
 sshfp_zone="${SSHFP_ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
 [[ -f $sshfp_zone ]] || die "sshfp file $sshfp_zone does not exist"
-master_zone=${MASTER_ZONE_FILE:-${sshfp_zone:-${sshfp_zone:r}.zone}}
+master_zone=${MASTER_ZONE_FILE:-${sshfp_zone:r}.zone}
 [[ -f $master_zone ]] || die "zone file $master_zone does not exist"
 
 basedir=${ZONES_BASEDIR:-${sshfp_zone:h:h}}
