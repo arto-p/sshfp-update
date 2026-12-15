@@ -44,6 +44,7 @@ fi
 ns=${nserver[1]}
 
 dest="${ZONE_FILE:-/var/named/zones/${domain%%.}.sshfp}"
+[[ -f $dest ]] || die "sshfp file $dest does not exist"
 
 basedir=${ZONES_BASEDIR:-${dest:h:h}}
 [[ -d $basedir ]] || die "zones base directory $basedir does not exist"
@@ -60,7 +61,8 @@ dig @$ns $domain axfr | \
     sed -e "s/\\.${domain//./\\.}\\.//" | sort | \
     env COLUMNS=0 column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
-[[ $? == 0 && -s $temp ]] || die "failed to fetch $domain zone from $ns"
+[[ ${pipestatus[1]} -eq 0 && ${pipestatus[4]} -eq 0 && -s $temp]] \\
+    die "failed to fetch $domain zone from $ns"
 
 records=$(wc -l < $temp)
 hosts=$(cut -d" " -f1 $temp | sort -u | wc -l)
