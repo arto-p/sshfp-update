@@ -57,13 +57,15 @@ sd-info "domain $domain nameserver $ns sshfp_zone $sshfp_zone"
 
 temp=$(mktemp -q /tmp/$prg.XXXXXXXX) || die "failed to create temp file"
 
+export COLUMNS=0
+
 dig @$ns $domain axfr | \
     awk '$3=="IN"&&$4=="A"{print$1}' | sort -u | \
     ssh-keyscan -T10 -q -D -4 -f - 2>/dev/null | \
     sed -e "s/\\.${domain//./\\.}\\.//" | sort | \
-    env COLUMNS=0 column -t --table-column width=23,strictwidth \
+    column -t --table-column width=23,strictwidth \
         --output-separator " " --table-noheadings >| $temp
-[[ ${pipestatus[1]} -eq 0 && ${pipestatus[4]} -eq 0 && -s $temp]] \\
+[[ $? -eq 0 && ${pipestatus[1]} -eq 0 && ${pipestatus[4]} -eq 0 && -s $temp]] || \
     die "failed to fetch $domain zone from $ns"
 
 records=$(wc -l < $temp)
