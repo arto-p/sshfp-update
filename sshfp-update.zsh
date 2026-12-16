@@ -81,7 +81,7 @@ fi
 
 systemd-cat -t $prg -p info diff -u $sshfp_zone $temp
 
-install -D -Z -m640 -onamed -gnamed --backup --suffix=backup $temp $sshfp_zone
+install -D -Z -m640 -onamed -gnamed --backup --suffix=.backup $temp $sshfp_zone
 
 if ! systemd-cat -t $prg -p info named-checkzone -w $basedir $domain $master_zone; then
     restore-backup backup $sshfp_zone
