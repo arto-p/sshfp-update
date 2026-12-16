@@ -1,5 +1,5 @@
 Name:           sshfp-update
-Version:        1.11
+Version:        1.12
 Release:        2%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
@@ -47,6 +47,9 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf
 %{_tmpfilesdir}/%{name}.conf
 
 %changelog
+* Wed Dec 15 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.12-2
+- Fixed the error with suffix in install(1) command.
+
 * Sun Dec 13 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.11-2
 - Lock the whole script.
 
