@@ -1,12 +1,12 @@
 Name:           sshfp-update
 Version:        1.12
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Update SSHFP records in DNS
 Group:          System Tools/Networking
 License:        MIT
 Url:            https://arto.homeunix.org/%{name}
 Source:         %{name}-%{version}.tar.gz
-Requires:       zsh, systemd >= 256, zsh-completions >= 0.36.1
+Requires:       zsh, systemd >= 256, zsh-arto-private
 Requires:       bind9-next-utils, coreutils, openssh-clients
 Requires:       util-linux, sed, bind9-next, util-linux-core
 BuildRequires:  systemd-rpm-macros
@@ -47,6 +47,9 @@ systemd-tmpfiles --create %{_tmpfilesdir}/%{name}.conf
 %{_tmpfilesdir}/%{name}.conf
 
 %changelog
+* Fri Dec 18 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.12-2
+- Replaced the zsh-completions with the zsh-arto-private.
+
 * Wed Dec 16 2026 Artur Penttinen <artur.penttinen@gmail.com>  1.12-2
 - Fixed the error with suffix in install(1) command.
 
